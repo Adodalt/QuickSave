@@ -1,6 +1,7 @@
 package com.quicksave.app.ui.main
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -9,6 +10,8 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,6 +24,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PlayArrow
@@ -42,13 +47,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.quicksave.app.ClipboardMonitorService
+import com.quicksave.app.GalleryFolderHelper
 import com.quicksave.app.data.DefaultDataRepository
 import com.quicksave.app.data.SavedVideo
 import com.quicksave.app.theme.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -115,12 +126,34 @@ internal fun MainContent(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val coroutineScope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
     val sharedPrefs = remember { context.getSharedPreferences("quicksave_prefs", Context.MODE_PRIVATE) }
 
     // State holdings
     var serviceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("service_enabled", false)) }
     var downloadUrlInput by remember { mutableStateOf("") }
+    var isBatteryUnrestricted by remember { mutableStateOf(isIgnoringBatteryOptimizations(context)) }
+    var showBatteryDialog by remember {
+        mutableStateOf(
+            !isIgnoringBatteryOptimizations(context) &&
+                !sharedPrefs.getBoolean("battery_prompt_shown", false)
+        )
+    }
+
+    // Refresh battery optimization status whenever user returns from system Settings
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isBatteryUnrestricted = isIgnoringBatteryOptimizations(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     // Auto-fill clipboard text on start if foreground
     LaunchedEffect(Unit) {
@@ -135,6 +168,7 @@ internal fun MainContent(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             add(Manifest.permission.POST_NOTIFICATIONS)
             add(Manifest.permission.READ_MEDIA_VIDEO)
+            add(Manifest.permission.READ_MEDIA_IMAGES)
         } else {
             add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }
@@ -148,13 +182,61 @@ internal fun MainContent(
     ) { results ->
         val granted = results.all { it.value }
         if (granted) {
+            coroutineScope.launch(Dispatchers.IO) {
+                GalleryFolderHelper.ensureQuickSaveFolders(context.applicationContext)
+            }
             // Permissions granted, toggle service if requested
             startClipboardService(context)
             sharedPrefs.edit().putBoolean("service_enabled", true).apply()
             serviceEnabled = true
+            if (!isIgnoringBatteryOptimizations(context)) {
+                showBatteryDialog = true
+            }
         } else {
             Toast.makeText(context, "Permissions are required for QuickSave background detection.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    if (showBatteryDialog && !isBatteryUnrestricted) {
+        AlertDialog(
+            onDismissRequest = {
+                sharedPrefs.edit().putBoolean("battery_prompt_shown", true).apply()
+                showBatteryDialog = false
+            },
+            title = {
+                Text(
+                    text = "Allow Unrestricted Battery",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Android sets battery usage to \"Optimized\" by default, which can kill QuickSave during background downloads. Switch battery permission to \"Unrestricted\" so shares and background saves run reliably."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        sharedPrefs.edit().putBoolean("battery_prompt_shown", true).apply()
+                        showBatteryDialog = false
+                        requestUnrestrictedBattery(context)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Primary)
+                ) {
+                    Text("Set Unrestricted", color = OnPrimary, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        sharedPrefs.edit().putBoolean("battery_prompt_shown", true).apply()
+                        showBatteryDialog = false
+                    }
+                ) {
+                    Text("Later")
+                }
+            }
+        )
     }
 
     // Gradient background brushing
@@ -296,6 +378,9 @@ internal fun MainContent(
                                         startClipboardService(context)
                                         sharedPrefs.edit().putBoolean("service_enabled", true).apply()
                                         serviceEnabled = true
+                                        if (!isIgnoringBatteryOptimizations(context)) {
+                                            showBatteryDialog = true
+                                        }
                                     } else {
                                         launcher.launch(permissionsToRequest.toTypedArray())
                                     }
@@ -312,6 +397,95 @@ internal fun MainContent(
                                 uncheckedTrackColor = SurfaceVariant
                             )
                         )
+                    }
+                }
+            }
+
+            // 2b. Battery Optimization Setup Card
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Surface),
+                    shape = RoundedCornerShape(20.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    if (isBatteryUnrestricted) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = Color(0xFF22C55E),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Battery: Unrestricted",
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.sp,
+                                        color = OnSurface
+                                    )
+                                    Text(
+                                        text = "Background downloads won't be killed by Android",
+                                        fontSize = 11.sp,
+                                        color = OnSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.BatteryChargingFull,
+                                    contentDescription = null,
+                                    tint = Color(0xFFF59E0B),
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Battery Mode: Optimized (Action Needed)",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        color = OnSurface
+                                    )
+                                    Text(
+                                        text = "Set battery permission to \"Unrestricted\" to stop background crashes.",
+                                        fontSize = 12.sp,
+                                        color = OnSurfaceVariant
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Button(
+                                onClick = { requestUnrestrictedBattery(context) },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B))
+                            ) {
+                                Text(
+                                    text = "Switch Battery to Unrestricted",
+                                    color = Color.Black,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -435,7 +609,7 @@ internal fun MainContent(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Copy a link to download it automatically!",
+                            text = "Share a video to QuickSave or paste a link!",
                             color = OnSurfaceVariant.copy(alpha = 0.7f),
                             fontSize = 12.sp
                         )
@@ -576,4 +750,34 @@ private fun startClipboardService(context: Context) {
 private fun stopClipboardService(context: Context) {
     val intent = Intent(context, ClipboardMonitorService::class.java)
     context.stopService(intent)
+}
+
+private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return true
+    return powerManager.isIgnoringBatteryOptimizations(context.packageName)
+}
+
+private fun requestUnrestrictedBattery(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+    val directIntent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+        data = Uri.parse("package:${context.packageName}")
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        context.startActivity(directIntent)
+    } catch (e: ActivityNotFoundException) {
+        try {
+            val fallbackIntent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(fallbackIntent)
+        } catch (_: Exception) {
+            Toast.makeText(
+                context,
+                "Open Android Settings > Apps > QuickSave > Battery and choose Unrestricted.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 }

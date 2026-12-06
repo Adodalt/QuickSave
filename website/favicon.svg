@@ -1,5 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#003153"/>
-  <path d="M32 14V40M32 40L21 29M32 40L43 29" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18 49H46" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+  <defs>
+    <clipPath id="qs-squircle">
+      <rect width="64" height="64" rx="16"/>
+    </clipPath>
+    <linearGradient id="qs-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F131D"/>
+      <stop offset="100%" stop-color="#1A2035"/>
+    </linearGradient>
+    <linearGradient id="qs-arrow" x1="20" y1="6" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="100%" stop-color="#D000FF"/>
+    </linearGradient>
+    <linearGradient id="qs-bar" x1="8" y1="59" x2="56" y2="59" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D000FF"/>
+      <stop offset="100%" stop-color="#00F0FF"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#qs-squircle)">
+    <rect width="64" height="64" fill="url(#qs-bg)"/>
+    <path d="M32 -2V45M17 30L32 46L47 30" stroke="url(#qs-arrow)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6 59H58" stroke="url(#qs-bar)" stroke-width="7.5" stroke-linecap="round"/>
+  </g>
 </svg>

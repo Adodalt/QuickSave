@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContentValues
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.*
@@ -12,6 +13,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.quicksave.app.data.DatabaseHelper
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -52,7 +54,25 @@ class ClipboardMonitorService : Service() {
         }
 
         createNotificationChannels()
-        startForeground(NOTIFICATION_ID_SERVICE, createServiceNotification())
+        serviceScope.launch(Dispatchers.IO) {
+            GalleryFolderHelper.ensureQuickSaveFolders(applicationContext)
+        }
+        try {
+            val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            } else {
+                0
+            }
+            ServiceCompat.startForeground(this, NOTIFICATION_ID_SERVICE, createServiceNotification(), fgsType)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to enter foreground state: ${e.message}", e)
+            stopSelf()
+        }
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.w(TAG, "Foreground service timeout reached for type=$fgsType; stopping gracefully.")
+        stopSelf(startId)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
