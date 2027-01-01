@@ -10,11 +10,10 @@ class ShareReceiverActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+
         handleIntent(intent)
-        
-        // We finish immediately so the user doesn't see a blank screen
-        // They stay in their social media app while the download starts in the background.
+
+        // Finish immediately so the user stays in their social media app while download runs.
         finish()
     }
 
@@ -34,12 +33,19 @@ class ShareReceiverActivity : Activity() {
     }
 
     private fun extractUrl(text: String): String? {
+        // Prefer explicit http(s):// match so caption words like "Mr.Bean" are never matched as URLs
+        UrlExtractor.extractHttpUrl(text)?.let { return it }
+
         val matcher = Patterns.WEB_URL.matcher(text)
         if (matcher.find()) {
-            var url = matcher.group()
-            // Clean up trailing punctuation that Android's Patterns.WEB_URL might accidentally include
-            url = url.trimEnd('.', ',', ';', '!', '?', '"', '\'')
-            return url
+            val candidate = matcher.group().trimEnd('.', ',', ';', '!', '?', '"', '\'')
+            return if (candidate.startsWith("http://", ignoreCase = true) ||
+                candidate.startsWith("https://", ignoreCase = true)
+            ) {
+                candidate
+            } else {
+                "https://$candidate"
+            }
         }
         return null
     }

@@ -18,13 +18,13 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "com.quicksave.app"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
     }
 
@@ -58,6 +58,9 @@ android {
     }
 
     packaging {
+      jniLibs {
+        useLegacyPackaging = false
+      }
       resources {
         excludes += "/META-INF/{AL2.0,LGPL2.1}"
       }

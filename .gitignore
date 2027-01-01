@@ -22,7 +22,7 @@ keystore/
 build/
 app/build/
 .kotlin/
-test/
+/test/
 test_*/
 test_output/
 test_output2/

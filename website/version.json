@@ -1,0 +1,7 @@
+{
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/Adodalt/QuickSave/releases/download/v1.1/quicksave.apk",
+  "sha256": "22b7206f2778e2a86ed24dd371bd526762eb79524ff598b29ff907cac13fad9d",
+  "changelog": "Fixed thumbnail-only downloads on YouTube Shorts, Instagram Reels & all platforms with on-device H.264+AAC muxing and explicit error reporting; full Android 10-16 (API 29-36) compatibility with 16 KB page alignment; tap download-complete notifications to open videos straight in Gallery; added SHA-256 verified in-app updates."
+}

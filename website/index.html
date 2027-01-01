@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Primary SEO -->
-  <title>QuickSave — Share-to-Save Video Downloader for Android (v1.0 APK)</title>
-  <meta name="description" content="Download QuickSave v1.0 APK for Android. Share any YouTube, TikTok, Instagram, or X video directly to QuickSave from your share sheet and save it straight to your QuickSave gallery folder." />
+  <title>QuickSave — Share-to-Save Video Downloader for Android (v1.1 APK)</title>
+  <meta name="description" content="Download QuickSave v1.1 APK for Android 10–16. Share any YouTube, TikTok, Instagram, or X video directly to QuickSave from your share sheet and save it straight to your QuickSave gallery folder." />
   <meta name="keywords" content="QuickSave, QuickSave APK, Android video downloader, share sheet video downloader, social media video downloader, save reels, save tiktok" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#003153" />
@@ -19,7 +19,7 @@
   <meta property="og:title" content="QuickSave — Share Any Video. Saved Automatically." />
   <meta property="og:description" content="A lightweight Android utility integrated with Android's share sheet. Share any social media video or image to QuickSave and save it straight to your QuickSave gallery folder." />
   <meta property="og:image" content="https://adodalt.github.io/QuickSave/og-image.svg" />
-  <meta property="og:image:alt" content="QuickSave v1.0 Android APK — Tap Share, Pick QuickSave, Saved to Gallery" />
+  <meta property="og:image:alt" content="QuickSave v1.1 Android APK — Tap Share, Pick QuickSave, Saved to Gallery" />
   <meta property="og:locale" content="en_US" />
 
   <!-- Twitter Card -->
@@ -42,11 +42,12 @@
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "QuickSave",
-      "operatingSystem": "Android 8.0+",
+      "operatingSystem": "Android 10–16 (API 29–36)",
       "applicationCategory": "UtilitiesApplication",
-      "softwareVersion": "1.0",
-      "description": "Share-to-save social media video and image downloader for Android. Share a post to QuickSave from Android's system share sheet and it saves straight to your QuickSave gallery folder.",
-      "downloadUrl": "https://github.com/Adodalt/QuickSave/releases/download/v1.0/quicksave.apk",
+      "softwareVersion": "1.1",
+      "datePublished": "2027-01-01",
+      "description": "Share-to-save social media video and image downloader for Android 10–16. Share a post to QuickSave from Android's system share sheet and it saves straight to your QuickSave gallery folder.",
+      "downloadUrl": "https://github.com/Adodalt/QuickSave/releases/download/v1.1/quicksave.apk",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -924,9 +925,10 @@
       <nav class="nav-group" aria-label="Primary navigation">
         <div class="nav-links">
           <a href="#how-it-works">How It Works</a>
+          <a href="#changelog">What’s New</a>
           <a href="#install-guide">Install Guide</a>
         </div>
-        <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.0/quicksave.apk" class="btn-header">
+        <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.1/quicksave.apk" class="btn-header">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 4V15M12 15L7 10M12 15L17 10M5 20H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -943,7 +945,7 @@
         <div>
           <div class="version-badge">
             <span class="badge-dot" aria-hidden="true"></span>
-            v1.0 Android APK &middot; Android 8.0+
+            v1.1 Android APK &middot; Android 10–16 &middot; Jan 1, 2027
           </div>
 
           <h1>
@@ -956,12 +958,12 @@
           </p>
 
           <div class="hero-actions">
-            <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.0/quicksave.apk" class="btn-primary">
+            <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.1/quicksave.apk" class="btn-primary">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 3V15M12 15L7 10M12 15L17 10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M4 19H20" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
               </svg>
-              Download APK
+              Download APK (v1.1)
             </a>
             <a href="#install-guide" class="btn-secondary">
               How to install on Android
@@ -1125,13 +1127,70 @@
       </div>
     </section>
 
+    <!-- Release Notes / Changelog -->
+    <section id="changelog" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Release Notes &middot; January 1, 2027</span>
+          <h2>What’s new in QuickSave v1.1</h2>
+          <p>Single universal signed APK (83.0 MB &middot; <code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code>) supporting Android 10 through Android 16.</p>
+        </div>
+
+        <div class="prompts-grid">
+          <div class="prompt-card">
+            <div>
+              <div class="prompt-label">Extraction Fix</div>
+              <h3>Full Video Downloads Across All Platforms</h3>
+              <p>Fixed the thumbnail-only download bug on YouTube Shorts, Instagram Reels, and other platforms. Preserves <code>/shorts/</code> and <code>/reel/</code> URLs with query parameters, muxes DASH H.264+AAC streams on-device into playable MP4s, and surfaces clear errors instead of silently saving thumbnails.</p>
+            </div>
+          </div>
+
+          <div class="prompt-card">
+            <div>
+              <div class="prompt-label">Compatibility</div>
+              <h3>Android 10 (API 29) Through Android 16 (API 36)</h3>
+              <p>Full scoped-storage <code>MediaStore</code> saves with zero storage permission prompts, 16 KB ELF page-size alignment for Android 15/16 devices, compliant <code>dataSync</code> foreground service lifecycle, and proper edge-to-edge system bar insets.</p>
+            </div>
+          </div>
+
+          <div class="prompt-card">
+            <div>
+              <div class="prompt-label">Notifications</div>
+              <h3>Tap Notification to Watch Immediately</h3>
+              <p>Tapping a Download Complete notification now opens the saved video straight in your default Gallery or video player (with safe chooser support and unique per-download targets).</p>
+            </div>
+          </div>
+
+          <div class="prompt-card">
+            <div>
+              <div class="prompt-label">Self-Updater</div>
+              <h3>Built-In Verified In-App Updates</h3>
+              <p>QuickSave now checks <code>version.json</code> on launch (or manually via the Updates button), verifies the APK’s SHA-256 digest before installing, and installs smoothly via Android’s <code>PackageInstaller</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="install-banner" style="margin-bottom:0;">
+          <div class="install-banner-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L4 6.5V12C4 16.9 7.4 21.3 12 22.5C16.6 21.3 20 16.9 20 12V6.5L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M9.5 12.2L11.2 13.9L14.8 10.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p>
+            <strong>v1.1 Integrity Checksum (SHA-256):</strong> <code>22b7206f2778e2a86ed24dd371bd526762eb79524ff598b29ff907cac13fad9d</code> &middot; Upgrades cleanly in place over v1.0.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- Quick Installation & Unknown Sources Guide -->
-    <section id="install-guide" class="section section-alt">
+    <section id="install-guide" class="section">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Quick Installation Note</span>
           <h2>Installing an APK outside the Play Store</h2>
-          <p>Takes under 30 seconds on any Android 8.0+ phone.</p>
+          <p>Takes under 30 seconds on any Android 10–16 phone.</p>
         </div>
 
         <!-- 2-Line Visual Reassurance -->
@@ -1192,7 +1251,7 @@
           </div>
           <div class="note-item">
             <strong>2. Allow notifications</strong>
-            Grant notification and media permissions so you see live download progress and completion alerts.
+            Grant notification permission on Android 13+ so you see live download progress and tap-to-open completion alerts (no storage permission required).
           </div>
           <div class="note-item">
             <strong>3. Share any post to test</strong>
@@ -1208,14 +1267,14 @@
         <div class="cta-box">
           <div>
             <h2>Ready to save videos effortlessly?</h2>
-            <p>Get QuickSave v1.0 for Android. Direct APK download—lightweight, fast, and built for everyday link sharing.</p>
+            <p>Get QuickSave v1.1 for Android 10–16. Single universal signed APK—fast, verified, and built for everyday link sharing.</p>
           </div>
-          <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.0/quicksave.apk" class="btn-white">
+          <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.1/quicksave.apk" class="btn-white">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 3V15M12 15L7 10M12 15L17 10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M4 19H20" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
             </svg>
-            Download APK (v1.0)
+            Download APK (v1.1)
           </a>
         </div>
       </div>
@@ -1226,12 +1285,13 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>QuickSave</strong> &middot; v1.0 Android APK &middot; Requires Android 8.0+
+        <strong>QuickSave</strong> &middot; v1.1 Android APK &middot; Requires Android 10–16 (API 29–36)
       </div>
       <div class="footer-links">
         <a href="#how-it-works">How It Works</a>
+        <a href="#changelog">What’s New</a>
         <a href="#install-guide">Install Guide</a>
-        <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.0/quicksave.apk">Download APK</a>
+        <a href="https://github.com/Adodalt/QuickSave/releases/download/v1.1/quicksave.apk">Download APK</a>
       </div>
     </div>
   </footer>
